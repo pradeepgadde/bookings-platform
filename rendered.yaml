@@ -1,0 +1,380 @@
+---
+# Source: bookings-platform/templates/app-secrets.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: app-secrets
+  labels:
+    app.kubernetes.io/part-of: bookings-platform
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/instance: bookings
+    helm.sh/chart: bookings-platform-0.1.0
+type: Opaque
+data:
+  DB_PASSWORD: "YjAwa2luZ3MtZGItcGFzcw=="
+
+---
+# Source: bookings-platform/templates/app-config.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+  labels:
+    app.kubernetes.io/part-of: bookings-platform
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/instance: bookings
+    helm.sh/chart: bookings-platform-0.1.0
+data:
+  DB_HOST: "bookings-db"
+  CACHE_TTL: "30"
+  DB_NAME: "bookings"
+  DB_USER: "bookings"
+  LOG_LEVEL: "info"
+  PORT: "3000"
+  REDIS_HOST: "bookings-cache-redis-master"
+
+---
+# Source: bookings-platform/templates/db-pvc.yaml
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: db-pvc
+  labels:
+    app: bookings-db
+    app.kubernetes.io/part-of: bookings-platform
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/instance: bookings
+    helm.sh/chart: bookings-platform-0.1.0
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 1Gi
+
+---
+# Source: bookings-platform/templates/api-service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: api
+  labels:
+    app: bookings-api
+    app.kubernetes.io/part-of: bookings-platform
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/instance: bookings
+    helm.sh/chart: bookings-platform-0.1.0
+spec:
+  type: ClusterIP
+  selector:
+    app: bookings-api
+  ports:
+    - name: http
+      port: 3000
+      targetPort: http
+
+---
+# Source: bookings-platform/templates/db-statefulset.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: bookings-db
+  labels:
+    app: bookings-db
+    app.kubernetes.io/part-of: bookings-platform
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/instance: bookings
+    helm.sh/chart: bookings-platform-0.1.0
+spec:
+  clusterIP: None
+  selector:
+    app: bookings-db
+  ports:
+    - name: postgres
+      port: 5432
+
+---
+# Source: bookings-platform/templates/web-service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+  labels:
+    app: bookings-web
+    app.kubernetes.io/part-of: bookings-platform
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/instance: bookings
+    helm.sh/chart: bookings-platform-0.1.0
+spec:
+  type: ClusterIP
+  selector:
+    app: bookings-web
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+
+---
+# Source: bookings-platform/templates/api-deployment.yaml
+# templates/api-deployment.yaml — STARTER (Lab 17 kit): complete the three marked lines, then delete this header line.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bookings-api
+  labels:
+    app: bookings-api
+    app.kubernetes.io/part-of: bookings-platform
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/instance: bookings
+    helm.sh/chart: bookings-platform-0.1.0
+spec:
+  replicas: 3                                   # TODO: read .Values.api.replicas
+  selector:
+    matchLabels:
+      app: bookings-api
+  template:
+    metadata:
+      labels:
+        app: bookings-api
+        tier: api
+      annotations:
+        checksum/config: 3674108949a42691f7502f216bd0c27209ca7bd02ee95882ec3c1a1292b57b5e
+        # TODO: when .Values.api.metrics.scrape is true, add the three annotations
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "3000"  
+        prometheus.io/path: "/metrics"
+    spec:
+      containers:
+        - name: api
+          image: "gaddepradeep/bookings-api:v1.0.0"       # TODO: build from imageRegistry, api.image, api.tag
+          ports:
+            - name: http
+              containerPort: 3000
+          envFrom:
+            - configMapRef:
+                name: app-config
+          env:
+            - name: APP_VERSION
+              value: "v1.0.0"
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: app-secrets
+                  key: DB_PASSWORD
+          volumeMounts:
+            - name: config-files
+              mountPath: /etc/config
+              readOnly: true
+          readinessProbe:
+            httpGet: { path: /ready, port: http }
+            initialDelaySeconds: 3
+            periodSeconds: 5
+            failureThreshold: 2
+          livenessProbe:
+            httpGet: { path: /health, port: http }
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          resources:
+            limits:
+              cpu: 500m
+              memory: 256Mi
+            requests:
+              cpu: 50m
+              memory: 64Mi
+      volumes:
+        - name: config-files
+          configMap:
+            name: app-config
+
+---
+# Source: bookings-platform/templates/web-deployment.yaml
+# templates/web-deployment.yaml — STARTER (Lab 17 kit): complete the two marked lines, then delete this header line.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bookings-web
+  labels:
+    app: bookings-web
+    app.kubernetes.io/part-of: bookings-platform
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/instance: bookings
+    helm.sh/chart: bookings-platform-0.1.0
+spec:
+  replicas: 2                                   # TODO: read .Values.web.replicas
+  selector:
+    matchLabels:
+      app: bookings-web
+  template:
+    metadata:
+      labels:
+        app: bookings-web
+        tier: web
+    spec:
+      containers:
+        - name: web
+          image: "gaddepradeep/bookings-web:v1.0.0"       # TODO: build from imageRegistry, web.image, web.tag
+          ports:
+            - name: http
+              containerPort: 80
+          env:
+            - name: API_HOST
+              value: "api.default.svc.cluster.local"
+          readinessProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 5
+          resources:
+            requests: { cpu: 20m, memory: 32Mi }
+            limits: { cpu: 250m, memory: 128Mi }
+
+---
+# Source: bookings-platform/templates/db-statefulset.yaml
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: bookings-db
+  labels:
+    app: bookings-db
+    app.kubernetes.io/part-of: bookings-platform
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/instance: bookings
+    helm.sh/chart: bookings-platform-0.1.0
+spec:
+  serviceName: bookings-db
+  replicas: 1
+  selector:
+    matchLabels:
+      app: bookings-db
+  template:
+    metadata:
+      labels:
+        app: bookings-db
+        tier: db
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          ports:
+            - name: postgres
+              containerPort: 5432
+          env:
+            - name: POSTGRES_USER
+              valueFrom: { configMapKeyRef: { name: app-config, key: DB_USER } }
+            - name: POSTGRES_DB
+              valueFrom: { configMapKeyRef: { name: app-config, key: DB_NAME } }
+            - name: POSTGRES_PASSWORD
+              valueFrom: { secretKeyRef: { name: app-secrets, key: DB_PASSWORD } }
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "bookings", "-d", "bookings"]
+            periodSeconds: 5
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: db-pvc
+
+---
+# Source: bookings-platform/templates/status-cronjob.yaml
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: status-report
+  labels:
+    app.kubernetes.io/part-of: bookings-platform
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/instance: bookings
+    helm.sh/chart: bookings-platform-0.1.0
+spec:
+  schedule: "*/5 * * * *"
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 1
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: status
+              image: busybox:1.36
+              command: ["sh", "-c", "echo \"bookings-platform status check from $(hostname): ok\""]
+
+---
+# Source: bookings-platform/templates/app-ingress.yaml
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: app-ingress
+  labels:
+    app.kubernetes.io/part-of: bookings-platform
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/instance: bookings
+    helm.sh/chart: bookings-platform-0.1.0
+spec:
+  ingressClassName: nginx
+  rules:
+    - http:
+        paths:
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: api
+                port:
+                  number: 3000
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: web
+                port:
+                  number: 80
+---
+# Source: bookings-platform/templates/db-init-job.yaml
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: db-init
+  labels:
+    app: db-init
+    app.kubernetes.io/part-of: bookings-platform
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/instance: bookings
+    helm.sh/chart: bookings-platform-0.1.0
+  annotations:
+    # Runs after every install/upgrade; the SQL is idempotent. Argo CD maps these Helm hooks too.
+    "helm.sh/hook": post-install,post-upgrade
+    "helm.sh/hook-delete-policy": before-hook-creation
+spec:
+  backoffLimit: 6
+  template:
+    metadata:
+      labels:
+        app: db-init
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: seed
+          image: postgres:16-alpine
+          env:
+            - name: PGPASSWORD
+              valueFrom: { secretKeyRef: { name: app-secrets, key: DB_PASSWORD } }
+          command: ["sh", "-c"]
+          args:
+            - |
+              until pg_isready -h bookings-db -U bookings; do echo waiting for db; sleep 2; done
+              psql -h bookings-db -U bookings -d bookings -v ON_ERROR_STOP=1 <<'SQL'
+              CREATE TABLE IF NOT EXISTS bookings (
+                id SERIAL PRIMARY KEY, guest_name TEXT NOT NULL, room TEXT NOT NULL,
+                nights INTEGER NOT NULL DEFAULT 1, created_at TIMESTAMPTZ NOT NULL DEFAULT now());
+              INSERT INTO bookings (guest_name, room, nights) SELECT 'Ada Lovelace','101',2
+                WHERE NOT EXISTS (SELECT 1 FROM bookings WHERE guest_name='Ada Lovelace');
+              INSERT INTO bookings (guest_name, room, nights) SELECT 'Grace Hopper','204',3
+                WHERE NOT EXISTS (SELECT 1 FROM bookings WHERE guest_name='Grace Hopper');
+              INSERT INTO bookings (guest_name, room, nights) SELECT 'Alan Turing','305',1
+                WHERE NOT EXISTS (SELECT 1 FROM bookings WHERE guest_name='Alan Turing');
+              SQL
+

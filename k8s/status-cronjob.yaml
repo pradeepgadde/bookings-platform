@@ -1,0 +1,20 @@
+# starters/status-cronjob.yaml — Lab 12 STARTER. Copy to k8s/status-cronjob.yaml
+# and replace the three placeholder values. Every five minutes, print one status line.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: status-report
+spec:
+  schedule: "*/5 * * * *"                  # five fields: minute hour day-of-month month day-of-week
+  successfulJobsHistoryLimit: 3  # keep the last 3 successful Jobs
+  failedJobsHistoryLimit: 1      # keep the last 1 failed Job
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: status
+              image: busybox:1.36
+              command: ["sh", "-c", "echo \"bookings-platform status check from $(hostname): ok\""]

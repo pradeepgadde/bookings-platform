@@ -1,0 +1,42 @@
+{{- if .Values.db.seed }}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: db-init
+  labels:
+    app: db-init
+    {{- include "bookings.labels" . | nindent 4 }}
+  annotations:
+    # Runs after every install/upgrade; the SQL is idempotent. Argo CD maps these Helm hooks too.
+    "helm.sh/hook": post-install,post-upgrade
+    "helm.sh/hook-delete-policy": before-hook-creation
+spec:
+  backoffLimit: 6
+  template:
+    metadata:
+      labels:
+        app: db-init
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: seed
+          image: {{ .Values.db.image }}
+          env:
+            - name: PGPASSWORD
+              valueFrom: { secretKeyRef: { name: app-secrets, key: DB_PASSWORD } }
+          command: ["sh", "-c"]
+          args:
+            - |
+              until pg_isready -h bookings-db -U {{ .Values.config.DB_USER }}; do echo waiting for db; sleep 2; done
+              psql -h bookings-db -U {{ .Values.config.DB_USER }} -d {{ .Values.config.DB_NAME }} -v ON_ERROR_STOP=1 <<'SQL'
+              CREATE TABLE IF NOT EXISTS bookings (
+                id SERIAL PRIMARY KEY, guest_name TEXT NOT NULL, room TEXT NOT NULL,
+                nights INTEGER NOT NULL DEFAULT 1, created_at TIMESTAMPTZ NOT NULL DEFAULT now());
+              INSERT INTO bookings (guest_name, room, nights) SELECT 'Ada Lovelace','101',2
+                WHERE NOT EXISTS (SELECT 1 FROM bookings WHERE guest_name='Ada Lovelace');
+              INSERT INTO bookings (guest_name, room, nights) SELECT 'Grace Hopper','204',3
+                WHERE NOT EXISTS (SELECT 1 FROM bookings WHERE guest_name='Grace Hopper');
+              INSERT INTO bookings (guest_name, room, nights) SELECT 'Alan Turing','305',1
+                WHERE NOT EXISTS (SELECT 1 FROM bookings WHERE guest_name='Alan Turing');
+              SQL
+{{- end }}

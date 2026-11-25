@@ -1,0 +1,35 @@
+LAB 01 ENVIRONMENT REPORT — bookings-platform
+Student name:
+Operating system and version:
+Terminal used (WSL Ubuntu / macOS Terminal / Linux bash):
+
+== SECTION 1: TERMINAL NAVIGATION ==
+Output of pwd inside bookings-platform:
+Output of ls -la (paste):
+curl -I status line for https://example.com:
+
+== SECTION 2: VARIABLES AND PERMISSIONS ==
+Child output BEFORE export:
+Child output AFTER export:
+ls -l check-env.sh BEFORE chmod +x:
+ls -l check-env.sh AFTER chmod +x:
+./check-env.sh output:
+
+== SECTION 3: DOCKER DESKTOP ==
+Client version:
+Server Version:
+Storage Driver:
+Cgroup Driver:
+Kernel Version:
+CPUs / Total Memory:
+Kubernetes enabled and running (yes/no):
+
+== SECTION 4: FIRST CONTAINER ==
+docker ps line for warmup:
+docker port warmup:
+curl -sI http://localhost:8080 status line:
+One docker logs line from your request:
+Path of the served HTML file:
+Error when curling localhost:80:
+Error when publishing a second container on 8080:
+HTTP/2 200 

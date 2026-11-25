@@ -1,0 +1,115 @@
+# swarm-stack.yml — the Compose topology adapted for Swarm (Lab 7, as FIRST deployed).
+# Deploy:   docker stack deploy -c swarm-stack.yml bookings
+# Requires: docker swarm init (Lab 6)
+#           docker node update --label-add tier=app $(docker info -f '{{.Swarm.NodeID}}')
+#           local images bookings-web:v1 and bookings-api:v1 — stacks ignore build:
+# Stage note: DB_PASSWORD / POSTGRES_PASSWORD are plain values here. Lab 8 replaces them
+#             with the db_password secret mounted at /run/secrets/db_password.
+services:
+  web:
+    image: bookings-web:v2
+    ports:
+      - target: 80
+        published: 8080
+        mode: ingress
+    environment:
+      API_HOST: api
+    networks:
+      - app-net
+    deploy:
+      replicas: 2
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 128M
+        reservations:
+          cpus: "0.10"
+          memory: 32M
+      update_config:
+        parallelism: 1
+        delay: 10s
+        order: start-first
+
+  api:
+    image: bookings-api:v3
+    ports:
+      - target: 3000
+        published: 3000
+        mode: ingress
+    environment:
+      PORT: "3000"
+      DB_HOST: db
+      DB_USER: bookings
+      DB_PASSWORD: /run/secrets/db_password     # plain value for now — Lab 8 moves it into a secret
+      DB_NAME: bookings
+      REDIS_HOST: cache
+      LOG_LEVEL: info
+      CACHE_TTL: "30"
+    secrets:
+      - db_password
+    networks:
+      - app-net
+    deploy:
+      replicas: 3
+      placement:
+        constraints:
+          - node.labels.tier == app
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 256M
+        reservations:
+          cpus: "0.10"
+          memory: 64M
+      update_config:
+        parallelism: 1
+        delay: 10s
+        failure_action: pause
+        monitor: 15s
+        order: stop-first               # Lab 7 Part 4 compares this with start-first
+      rollback_config:
+        parallelism: 1
+        delay: 5s
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: bookings
+      POSTGRES_PASSWORD: /run/secrets/db_password   # only read when pg_data is empty — Lab 8 uses a secret
+      POSTGRES_DB: bookings
+    secrets:
+      - db_password
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    networks:
+      - app-net
+    deploy:
+      replicas: 1
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+        reservations:
+          memory: 128M
+
+  cache:
+    image: redis:7-alpine
+    networks:
+      - app-net
+    deploy:
+      replicas: 1
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 128M
+
+networks:
+  app-net:
+    driver: overlay       # a stack network must be swarm-scoped; the Lab 4 bridge cannot be used
+
+volumes:
+  pg_data:
+    external: true        # created in Lab 3; already holds the bookings rows
+secrets:
+  db_password:
+    external: true

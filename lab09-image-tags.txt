@@ -1,0 +1,44 @@
+# lab09-image-tags.txt — authoritative image references (Lab 9)
+# Later labs copy image lines from this file. Keep KEY=VALUE lines free of spaces.
+# Replace YOURHANDLE with your lowercase Docker Hub username.
+
+DOCKERHUB_HANDLE=gaddepradeep
+
+# ── Source images (local names built in Labs 5 and 8) ──
+SOURCE_API=bookings-api:v3
+SOURCE_WEB=bookings-web:v1
+
+# ── Published on Docker Hub (public) ──
+API_IMAGE=docker.io/gaddepradeep/bookings-api:v1.0.0
+API_DIGEST=sha256:94cd2ec4a3d662d05fd2cd18a6e7ab15a99073fe4e7ee3daf02c04303d684dab
+WEB_IMAGE=docker.io/gaddepradeep/bookings-web:v1.0.0
+WEB_DIGEST=sha256:1a6bd51e2764df45a35a4226f66ae476f1aee4c928f165c50df0355c8be00333
+API_BY_DIGEST=docker.io/gaddepradeep/bookings-api@sha256:94cd2ec4a3d662d05fd2cd18a6e7ab15a99073fe4e7ee3daf02c04303d684dab
+WEB_BY_DIGEST=docker.io/gaddepradeep/bookings-web@sha256:1a6bd51e2764df45a35a4226f66ae476f1aee4c928f165c50df0355c8be00333
+
+# ── Local registry (registry:2 on port 5001) ──
+LOCAL_API_IMAGE=localhost:5001/bookings-api:v1.0.0
+LOCAL_WEB_IMAGE=localhost:5001/bookings-web:v1.0.0
+
+# ── ACCESS AND PATH ──
+# Insecure registries listed by docker info:
+# Docker Hub: access control =            network path =            latency =
+# localhost:5000: access control =        network path =            latency =
+
+# ── ANATOMY ──
+# docker.io/library/nginx:1.27-alpine     host=        namespace=        repository=        tag=
+# localhost:5000/bookings-api:v1.0.0      host=        namespace=        repository=        tag=
+
+# ── ROUND TRIP ──
+# push digest (local api):
+# pull digest (local api):
+# pull with registry stopped:
+
+# ── SEARCH ──
+# docker search YOURHANDLE result:
+
+# ── RECLAIM ──
+# docker system df Images SIZE / RECLAIMABLE before:
+# docker image prune  Total reclaimed space:
+# docker image prune -a  Total reclaimed space:
+# docker system df Images SIZE after:

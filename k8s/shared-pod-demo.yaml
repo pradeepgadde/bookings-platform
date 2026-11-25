@@ -1,0 +1,35 @@
+# k8s/shared-pod-demo.yaml — Lab 11 (provided). Why the pod wrapper exists:
+# two containers, ONE network namespace (localhost, one IP, one hostname)
+# and ONE shared emptyDir volume.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: shared-demo
+  labels:
+    app: shared-demo
+spec:
+  volumes:
+    - name: shared
+      emptyDir: {}               # created with the pod, deleted with the pod
+  containers:
+    - name: web
+      image: nginx:1.27-alpine
+      ports:
+        - containerPort: 80
+      volumeMounts:
+        - name: shared
+          mountPath: /usr/share/nginx/html   # nginx serves whatever the sidecar writes
+    - name: sidecar
+      image: busybox:1.36
+      command: ["sh", "-c"]
+      args:
+        - |
+          i=0
+          while true; do
+            i=$((i+1))
+            echo "written by the sidecar in pod $(hostname), beat $i" > /pod-data/index.html
+            sleep 5
+          done
+      volumeMounts:
+        - name: shared
+          mountPath: /pod-data

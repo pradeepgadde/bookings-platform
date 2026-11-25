@@ -1,0 +1,49 @@
+CLUSTER BASELINE — bookings-platform (Lab 10)
+Student name:
+Docker Desktop cluster type (kubeadm / kind):
+
+== SECTION 1: CONTEXT AND VERSIONS ==
+kubectl config current-context:
+Client Version:
+Server Version:
+Swarm stack removed (docker stack ls output):
+Ports 3000 and 8080 free (yes/no):
+
+== SECTION 2: NODES AND COMPONENTS ==
+kubectl get nodes -o wide  (NAME / STATUS / ROLES / VERSION / INTERNAL-IP / OS-IMAGE / CONTAINER-RUNTIME):
+Node Ready condition message:
+kubectl cluster-info control plane URL:
+Namespaces present:
+
+kube-system pods (name, READY, STATUS):
+
+Component duty table
+| Component               | Side (control plane / node) | Duty | How it runs here (static pod / DaemonSet pod / Deployment pod / process) |
+|-------------------------|-----------------------------|------|---------------------------------------------------------------------------|
+| kube-apiserver          |                             |      |                                                                           |
+| etcd                    |                             |      |                                                                           |
+| kube-scheduler          |                             |      |                                                                           |
+| kube-controller-manager |                             |      |                                                                           |
+| kubelet                 |                             |      |                                                                           |
+| kube-proxy              |                             |      |                                                                           |
+| coredns (add-on)        |                             |      |                                                                           |
+Owner kind of etcd-docker-desktop:
+
+== SECTION 3: API DISCOVERY ==
+Total resource types (kubectl api-resources --no-headers | wc -l):
+Namespaced count:
+Cluster-scoped count:
+Three cluster-scoped kinds:
+APIVERSION of Pod / Deployment / CronJob:
+kubectl explain pod.spec.containers: type of containers and of name (required?):
+
+== SECTION 4: IMPERATIVE VERSUS DECLARATIVE ==
+Lines in k8s/probe-generated.yaml:
+Identity fields added by the server (uid, resourceVersion, creationTimestamp):
+Spec defaults added (dnsPolicy, restartPolicy, terminationGracePeriodSeconds, serviceAccountName, imagePullPolicy, tolerations):
+nodeName set by the scheduler:
+status fields written by the kubelet (phase, podIP, qosClass):
+managedFields managers (--show-managed-fields):
+Lines in the --dry-run=client skeleton:
+Result of a second kubectl run / kubectl create:
+Result of a second kubectl apply:

@@ -1,0 +1,25 @@
+# chart/cache-values.yaml — overrides for the public Redis chart (release "bookings-cache").
+#   helm install bookings-cache bitnami/redis -f chart/cache-values.yaml
+#   helm upgrade bookings-cache bitnami/redis -f chart/cache-values.yaml --set replica.replicaCount=2
+# The chart's default images moved to a legacy repository; these lines point at it.
+global:
+  security:
+    allowInsecureImages: true
+image:
+  repository: bitnamilegacy/redis
+architecture: replication
+auth:
+  enabled: false                   # lab only: the API connects without a password
+master:
+  persistence:
+    enabled: false
+  resources:
+    requests: { cpu: 50m, memory: 64Mi }
+    limits: { cpu: 250m, memory: 256Mi }
+replica:
+  replicaCount: 1
+  persistence:
+    enabled: false
+  resources:
+    requests: { cpu: 50m, memory: 64Mi }
+    limits: { cpu: 250m, memory: 256Mi }

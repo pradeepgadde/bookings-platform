@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bookings Platform</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <h1>Bookings Platform</h1>
+    <p id="version">API: checking…</p>
+  </header>
+  <main>
+    <section class="card">
+      <h2>New booking</h2>
+      <form id="booking-form">
+        <label>Guest name <input name="guest_name" required maxlength="80"></label>
+        <label>Room <input name="room" required maxlength="10"></label>
+        <label>Nights <input name="nights" type="number" min="1" max="30" value="1"></label>
+        <button type="submit">Book</button>
+      </form>
+      <p id="status" role="status"></p>
+    </section>
+    <section class="card">
+      <h2>Current bookings <button id="refresh" type="button">Refresh</button></h2>
+      <table>
+        <thead><tr><th>#</th><th>Guest</th><th>Room</th><th>Nights</th></tr></thead>
+        <tbody id="rows"><tr><td colspan="4">Loading…</td></tr></tbody>
+      </table>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

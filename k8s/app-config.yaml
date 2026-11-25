@@ -1,0 +1,15 @@
+# k8s/app-config.yaml — Lab 13. Non-secret settings, injected at run time.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+  labels:
+    app.kubernetes.io/part-of: bookings-platform
+data:
+  PORT: "3000"
+  LOG_LEVEL: "info"
+  CACHE_TTL: "30"
+  DB_HOST: "bookings-db"
+  DB_NAME: "bookings"
+  DB_USER: "bookings"
+  REDIS_HOST: ""

@@ -1,0 +1,44 @@
+# starters/db-init-job.yaml — Lab 12 STARTER. Copy to k8s/db-init-job.yaml and replace the three placeholder values below.
+# The seed statements are embedded inline (the same SQL as db/seed.sql) because
+# ConfigMaps — the way to mount a file — are not introduced until Lesson 13.
+# PGPASSWORD is a plain value here; Lab 13 switches it to a secretKeyRef.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: db-init
+  labels:
+    app: db-init
+spec:
+  completions: 1        # how many pods must succeed?
+  backoffLimit: 4       # retries before the Job is marked Failed (use 4)
+  template:
+    metadata:
+      labels:
+        app: db-init
+    spec:
+      restartPolicy: OnFailure    # OnFailure or Never (Always is rejected for Jobs)
+      containers:
+        - name: seed
+          image: postgres:16-alpine
+          env:
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: app-secrets
+                  key: DB_PASSWORD
+          command: ["sh", "-c"]
+          args:
+            - |
+              until pg_isready -h bookings-db -U bookings; do echo waiting for db; sleep 2; done
+              psql -h bookings-db -U bookings -d bookings -v ON_ERROR_STOP=1 <<'SQL'
+              CREATE TABLE IF NOT EXISTS bookings (
+                id SERIAL PRIMARY KEY, guest_name TEXT NOT NULL, room TEXT NOT NULL,
+                nights INTEGER NOT NULL DEFAULT 1, created_at TIMESTAMPTZ NOT NULL DEFAULT now());
+              INSERT INTO bookings (guest_name, room, nights) SELECT 'Ada Lovelace','101',2
+                WHERE NOT EXISTS (SELECT 1 FROM bookings WHERE guest_name='Ada Lovelace');
+              INSERT INTO bookings (guest_name, room, nights) SELECT 'Grace Hopper','204',3
+                WHERE NOT EXISTS (SELECT 1 FROM bookings WHERE guest_name='Grace Hopper');
+              INSERT INTO bookings (guest_name, room, nights) SELECT 'Alan Turing','305',1
+                WHERE NOT EXISTS (SELECT 1 FROM bookings WHERE guest_name='Alan Turing');
+              SELECT count(*) AS seeded_rows FROM bookings;
+              SQL

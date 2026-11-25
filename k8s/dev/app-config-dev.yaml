@@ -1,0 +1,18 @@
+# k8s/dev/app-config-dev.yaml — Lab 13. The SAME keys as k8s/app-config.yaml, different
+# values for the dev namespace. The image and the Deployment manifest are unchanged.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+  namespace: dev
+  labels:
+    app.kubernetes.io/part-of: bookings-platform
+data:
+  PORT: "3000"
+  LOG_LEVEL: "debug"
+  CACHE_TTL: "5"
+  # dev has no database of its own: reach the one in "default" by its namespaced DNS name
+  DB_HOST: "bookings-db.default.svc.cluster.local"
+  DB_NAME: "bookings"
+  DB_USER: "bookings"
+  REDIS_HOST: ""

@@ -1,0 +1,63 @@
+# k8s/api-deployment.yaml — Lab 11 (authored), Lab 13 (config/secret), Lab 14 (readiness).
+# Replace gaddepradeep with your registry namespace from lab09-image-tags.txt.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bookings-api
+  labels:
+    app: bookings-api
+    app.kubernetes.io/part-of: bookings-platform
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: bookings-api
+  template:
+    metadata:
+      labels:
+        app: bookings-api
+        tier: api
+    spec:
+      containers:
+        - name: api
+          image: gaddepradeep/bookings-api:v1.0.0
+          ports:
+            - name: http
+              containerPort: 3000
+          envFrom:
+            - configMapRef:
+                name: app-config
+          env:
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: app-secrets
+                  key: DB_PASSWORD
+          volumeMounts:
+            - name: config-files
+              mountPath: /etc/config
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 5
+            failureThreshold: 2
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+      volumes:
+        - name: config-files
+          configMap:
+            name: app-config

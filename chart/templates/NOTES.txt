@@ -1,0 +1,5 @@
+Bookings Platform release "{{ .Release.Name }}" installed in namespace {{ .Release.Namespace }}.
+  Front end : http://localhost/
+  API       : http://localhost/api/version
+  Objects   : kubectl get deploy,sts,svc,ingress -l app.kubernetes.io/instance={{ .Release.Name }}
+  Pods      : kubectl get pods -l 'app in (bookings-api,bookings-web,bookings-db)'

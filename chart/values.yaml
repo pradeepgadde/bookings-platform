@@ -1,0 +1,43 @@
+# chart/values.yaml — STARTER (Lab 17 kit). Every environment-specific value for the application chart.
+# Override per install:  helm install bookings ./chart -f my-values.yaml  or  --set api.replicas=5
+imageRegistry: gaddepradeep          # your Docker Hub namespace (lab09-image-tags.txt)
+
+api:
+  replicas: 3
+  image: bookings-api
+  tag: v1.0.0                      # the CI pipeline publishes commit-SHA tags (Lab 18)
+  resources:
+    requests: { cpu: 50m, memory: 64Mi }
+    limits: { cpu: 500m, memory: 256Mi }
+  # TODO (Lab 17, Part 3): add a metrics block here with  scrape: true
+  # so the api template can add the prometheus.io/* annotations the Lab 16 collector needs.
+  metrics:
+    scrape: true
+web:
+  replicas: 2
+  image: bookings-web
+  tag: v1.0.0
+
+db:
+  image: postgres:16-alpine
+  storage: 1Gi
+  seed: true                       # run the idempotent seed Job after install/upgrade
+
+config:
+  PORT: "3000"
+  LOG_LEVEL: "info"
+  CACHE_TTL: "30"
+  DB_NAME: "bookings"
+  DB_USER: "bookings"
+  REDIS_HOST: "bookings-cache-redis-master"   # the Redis release installed as "bookings-cache"
+
+secrets:
+  DB_PASSWORD: "b00kings-db-pass"  # lab value only; the chart base64-encodes it
+
+statusCronJob:
+  enabled: true
+  schedule: "*/5 * * * *"
+
+ingress:
+  enabled: true
+  className: nginx

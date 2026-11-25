@@ -1,0 +1,15 @@
+:root { --maroon: #62151A; --amber: #E8A63A; --cream: #FEF1D9; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Arial, Helvetica, sans-serif; background: #fff; color: #111; }
+header { background: var(--maroon); color: #fff; padding: 16px 24px; }
+header h1 { margin: 0 0 4px; font-size: 24px; }
+header p { margin: 0; color: var(--cream); font-size: 14px; }
+main { display: grid; gap: 16px; padding: 24px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+.card { background: var(--cream); border-radius: 12px; padding: 16px 20px; }
+.card h2 { margin-top: 0; font-size: 18px; color: var(--maroon); display: flex; justify-content: space-between; align-items: center; }
+label { display: block; margin: 8px 0; font-size: 14px; }
+input { display: block; width: 100%; padding: 8px; margin-top: 4px; border: 1px solid #ccc; border-radius: 6px; }
+button { background: var(--maroon); color: #fff; border: 0; border-radius: 6px; padding: 8px 14px; cursor: pointer; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; background: #fff; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #eee; }
+th { background: var(--amber); color: #000; }

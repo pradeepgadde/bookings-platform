@@ -1,0 +1,27 @@
+# Rendered by the nginx image's entrypoint (envsubst) at container start.
+# NGINX_LOCAL_RESOLVERS is filled from /etc/resolv.conf because the Dockerfile sets
+# NGINX_ENTRYPOINT_LOCAL_RESOLVERS=1. Using a variable in proxy_pass makes nginx
+# resolve the api host per request, so the web tier still starts when no api exists.
+server {
+    listen 80;
+    server_name _;
+
+    resolver ${NGINX_LOCAL_RESOLVERS} valid=10s ipv6=off;
+    set $api_upstream http://${API_HOST}:3000;
+
+    location /api/ {
+        proxy_pass $api_upstream;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    }
+
+    location /healthz {
+        access_log off;
+        return 200 "ok\n";
+    }
+
+    location / {
+        root /usr/share/nginx/html;
+        try_files $uri $uri/ /index.html;
+    }
+}

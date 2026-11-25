@@ -1,0 +1,34 @@
+LAB 03 STORAGE NOTES — bookings-platform
+Student name:
+
+== SECTION 1: WRITABLE LAYER AND LAYER STORE ==
+docker diff line for /note.txt:
+Anonymous volume names (first and second container):
+Result of \dt and cat /note.txt after rm + re-run:
+DockerRootDir and Driver:
+GraphDriver output (or null):
+
+== SECTION 2: NAMED VOLUME pg_data ==
+Mountpoint and Scope from docker volume inspect:
+Rows after rm + recreate:
+Error from docker volume rm pg_data while in use:
+Size from docker system df -v:
+
+== SECTION 3: BIND MOUNT CONTRAST ==
+Owner of /seed/seed.sql (uid):
+Owner of /var/lib/postgresql/data:
+Result of touch /seed/x:
+Ownership — volume vs bind:
+Portability — volume vs bind:
+
+== SECTION 4: DOCKER CP AND DUMP ==
+docker cp confirmation line:
+Dump size on host:
+Owner of /tmp/seed-copy.sql inside the container:
+Row count in restore_test:
+
+== SECTION 5: TMPFS ==
+df filesystem type for /tmp/scratch:
+HostConfig.Tmpfs value:
+/tmp/scratch contents after restart:
+/tmp/keep.txt after restart:

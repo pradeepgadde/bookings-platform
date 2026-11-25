@@ -1,0 +1,28 @@
+LAB 02 BUILD NOTES — bookings-platform
+Student name:
+
+== SECTION 1: ENVIRONMENT CHECK ==
+Server Version in Lab 1 report / now:
+Storage Driver in Lab 1 report / now:
+node:20-alpine Config.User (empty = root):
+
+== SECTION 2: LAYER RECORD ==
+bookings-api:v1 size (docker image ls):
+Config.User:
+Layer count node:20-alpine / bookings-api:v1:
+History rows that added no layer (0B):
+
+== SECTION 3: BUILD CACHE ==
+Build with ignored 50 MB node_modules: context size / steps CACHED:
+After editing MESSAGE: steps CACHED / steps re-run / total time:
+Bad-order rebuild after restoring server.js: steps re-run / total time:
+Final v1 rebuild after restore: steps CACHED / total time:
+
+== SECTION 4: NON-ROOT AND SCAN ==
+id output in node:20-alpine:
+id output in bookings-api:v1:
+touch /app/probe result:
+Trivy Total line (alpine):
+Trivy Total line (Node.js):
+Highest severity:
+One finding (library, installed version, fixed version):
