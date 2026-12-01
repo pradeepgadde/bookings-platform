@@ -1,4 +1,4 @@
-# .github/workflows/ci.yml — Lab 18. Commit -> build -> test -> publish, on every push.
+## .github/workflows/ci.yml — Lab 18. Commit -> build -> test -> publish, on every push.
 # Repository secrets required (Settings > Secrets and variables > Actions):
 #   DOCKERHUB_USERNAME   your Docker Hub namespace
 #   DOCKERHUB_TOKEN      a Docker Hub access token (never your password, never committed)
