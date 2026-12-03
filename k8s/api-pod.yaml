@@ -1,7 +1,7 @@
 # k8s/api-pod.yaml — Lab 11. A bare Pod: trimmed from k8s/probe-generated.yaml (Lab 10).
 # Removed: status, uid, resourceVersion, creationTimestamp, nodeName, tolerations,
 # the kube-api-access volume and every other server default.
-# Replace YOURHANDLE with your Docker Hub namespace from lab09-image-tags.txt.
+# Replace gaddepradeep with your Docker Hub namespace from lab09-image-tags.txt.
 apiVersion: v1
 kind: Pod
 metadata:
