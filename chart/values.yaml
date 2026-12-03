@@ -3,7 +3,7 @@
 imageRegistry: gaddepradeep          # your Docker Hub namespace (lab09-image-tags.txt)
 
 api:
-  replicas: 4
+  replicas: three
   image: bookings-api
   tag: "v1.0.0"
   resources:
