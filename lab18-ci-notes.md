@@ -19,7 +19,7 @@ Student name:
 - Pull request run URL:
 - Steps skipped on the pull request run, and why:
 - Main run URL (green):
-- Commit short SHA (git rev-parse --short=7 HEAD):
+- Commit short SHA (git rev-parse --short=7 HEAD) : 7c019bf
 - Image published on Docker Hub: <DOCKERHUB_USER>/bookings-api:<sha>
 
 ## 4. Deliberate failures

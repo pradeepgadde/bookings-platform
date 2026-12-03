@@ -5,7 +5,7 @@ imageRegistry: gaddepradeep          # your Docker Hub namespace (lab09-image-ta
 api:
   replicas: 4
   image: bookings-api
-  tag: v1.0.0                      # the CI pipeline publishes commit-SHA tags (Lab 18)
+  tag: "48e374f"
   resources:
     requests: { cpu: 50m, memory: 64Mi }
     limits: { cpu: 500m, memory: 256Mi }
