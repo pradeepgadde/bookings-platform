@@ -1,0 +1,27 @@
+# argocd/application.yaml — Lab 19 STAGE copy (Parts 2-3): MANUAL sync, no syncPolicy yet.
+# Replace YOURHANDLE with your GitHub account. Apply with:
+#   kubectl apply -n argocd -f argocd/application.yaml
+# In Part 4 you add the syncPolicy block (automated prune + selfHeal) — see reference/application.yaml.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: bookings-platform
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/pradeepgadde/bookings-platform.git
+    targetRevision: main
+    path: chart
+    helm:
+      valueFiles:
+        - values.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: default
+  syncPolicy:
+    automated:          # added in Part 4 of Lab 19 after the first manual sync
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
